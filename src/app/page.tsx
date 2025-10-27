@@ -1,4 +1,15 @@
-<header>
-  <h1>Payroll Management System</h1>
-  
-</header>
+body {
+  background-color: #FFBF00;
+
+}
+
+
+h2 {
+  display: block;
+}
+
+button {
+  display: inline-block;
+  width: 200px;
+  height: 100px;
+}
