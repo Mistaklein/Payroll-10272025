@@ -93,7 +93,21 @@ const ClockInButton: React.FC<ClockInButtonProps> = ({
 export default function Page() {
   const [isClockedIn, setIsClockedIn] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [currentSessionDuration, setCurrentSessionDuration] = React.useState("00:00:00");
+  const [currentSessionDuration, setCurrentSessionDuration] = React.useState(0); // Store duration in seconds
+
+  React.useEffect(() => {
+    let interval: NodeJS.Timeout;
+
+    if (isClockedIn) {
+      interval = setInterval(() => {
+        setCurrentSessionDuration(prev => prev + 1); // Increment duration every second
+      }, 1000);
+    } else {
+      setCurrentSessionDuration(0); // Reset duration when clocked out
+    }
+
+    return () => clearInterval(interval); // Cleanup on unmount or when clocked out
+  }, [isClockedIn]);
 
   const handleClockIn = () => {
     setIsLoading(true);
@@ -101,7 +115,6 @@ export default function Page() {
     setTimeout(() => {
       setIsClockedIn(true);
       setIsLoading(false);
-      setCurrentSessionDuration("00:00:00");
     }, 600);
   };
 
@@ -114,6 +127,13 @@ export default function Page() {
     }, 600);
   };
 
+  const formatDuration = (duration: number) => {
+    const hours = String(Math.floor(duration / 3600)).padStart(2, '0');
+    const minutes = String(Math.floor((duration % 3600) / 60)).padStart(2, '0');
+    const seconds = String(duration % 60).padStart(2, '0');
+    return `${hours}:${minutes}:${seconds}`;
+  };
+
   return (
     <>
       <h1>Payroll</h1>
@@ -122,7 +142,7 @@ export default function Page() {
 
       <ClockInButton
         isClockedIn={isClockedIn}
-        currentSessionDuration={currentSessionDuration}
+        currentSessionDuration={formatDuration(currentSessionDuration)} // Format duration for display
         onClockIn={handleClockIn}
         onClockOut={handleClockOut}
         isLoading={isLoading}
